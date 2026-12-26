@@ -1,0 +1,20 @@
+# Xiaomi Pad 6 (pipa), model 23043RP34C (Wi-Fi, CN), SoC SM8250-AC ("kona").
+codename = "pipa"
+model = "Xiaomi Pad 6"
+chassis = "tablet"
+soc = "sm8250"
+dtb = "qcom/sm8250-xiaomi-pipa.dtb"
+
+[display]
+# Tianma m82_36_02_0a, the panel this unit's bootloader names:
+# msm_drm.dsi_display0=qcom,mdss_dsi_m82_36_02_0a_dual_dphy_video. The CSOT
+# variant is m82_42_02_0b and is not described yet.
+panel = "xiaomi,pipa-tianma-nt36532"
+# Bonded dual-DSI 1800x2880 frame, one stripe on each 4-lane link.
+resolution = [1800, 2880]
+refresh_hz = [120]
+
+[touch]
+# Novatek NT36532 (in-cell) on QUPv3 SE4 SPI, irq-gpio 39, WGP stylus in the
+# same node; the tree's nt36536 driver.
+controller = "novatek,NVT-ts-spi"
