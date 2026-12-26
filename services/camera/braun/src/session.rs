@@ -167,6 +167,7 @@ enum Stop {
     Open(String),
     Close,
     Gone,
+    Reopen,
 }
 
 struct Session {
@@ -210,6 +211,7 @@ impl Session {
             match request {
                 Request::Open(id) => match self.stream(&id) {
                     Ok(Stop::Open(next)) => open = Some(next),
+                    Ok(Stop::Reopen) => open = Some(id),
                     Ok(Stop::Close) => {}
                     Ok(Stop::Gone) => return,
                     Err(error) => {
@@ -326,7 +328,17 @@ impl Session {
                 }
             }
 
-            let frame = device.latest_frame().map_err(failed)?;
+            let frame = match device.latest_frame() {
+                Ok(frame) => frame,
+                Err(error) if error.kind() == std::io::ErrorKind::TimedOut => {
+                    // The sensor stopped producing frames after a system
+                    // suspend/resume. Reopen the camera instead of failing
+                    // the client's session; its preview picks up again.
+                    eprintln!("braun: {}: {error}; reopening the camera", camera.id);
+                    return Ok(Stop::Reopen);
+                }
+                Err(error) => return Err(failed(error)),
+            };
             let mut cpu_preview = None;
             let (bgra, pw, ph, stats) = if let Some(gs) = &mut gpu_session {
                 match gs.preview(
